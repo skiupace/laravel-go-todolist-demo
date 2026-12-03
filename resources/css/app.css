@@ -1,0 +1,555 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../js';
+
+@source not '../../storage';
+
+@theme {
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Instrument Sans', ui-sans-serif, system-ui,
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+@property --angle-1 {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: -75deg;
+}
+
+@property --angle-2 {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: -45deg;
+}
+
+/* Liquid Glass refraction & rotating specular rim primitives (adapted from danilofiumi/liquid-glass-svelte) */
+.lg-glass {
+    --lg-hover-time: 380ms;
+    --lg-hover-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --angle-1: -75deg;
+    --angle-2: -45deg;
+    isolation: isolate;
+}
+
+.lg-distortion,
+.lg-distortion-card {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    isolation: isolate;
+}
+
+.lg-distortion {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    filter: url(#lg-dist) saturate(150%);
+}
+
+.lg-distortion-card {
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    filter: url(#lg-dist-card) saturate(145%);
+}
+
+.lg-fill {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.lg-tint {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    opacity: 0.24;
+    pointer-events: none;
+}
+
+.lg-hover-aurora {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    background: conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.12) 25%,
+        rgba(255, 255, 255, 0.72) 50%,
+        rgba(255, 255, 255, 0.12) 75%,
+        rgba(255, 255, 255, 0.55) 100%
+    );
+    transition: opacity var(--lg-hover-time) var(--lg-hover-ease);
+}
+
+.dark .lg-hover-aurora {
+    mix-blend-mode: lighten;
+    background: conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0.04) 25%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(255, 255, 255, 0.04) 75%,
+        rgba(255, 255, 255, 0.2) 100%
+    );
+}
+
+.lg-interactive:hover .lg-hover-aurora {
+    opacity: 0.35;
+}
+
+.lg-sheen {
+    position: absolute;
+    inset: 1px;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background-size: 200% 200%;
+    background-position: 0% 50%;
+    background-repeat: no-repeat;
+    background-image: linear-gradient(
+        var(--angle-2),
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.48) 22% 32%,
+        rgba(255, 255, 255, 0) 56%
+    );
+    transition:
+        background-position calc(var(--lg-hover-time) * 1.2) var(--lg-hover-ease),
+        --angle-2 calc(var(--lg-hover-time) * 1.2) var(--lg-hover-ease);
+}
+
+.dark .lg-sheen {
+    background-image: linear-gradient(
+        var(--angle-2),
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.16) 72% 84%,
+        rgba(255, 255, 255, 0) 100%
+    );
+}
+
+.lg-interactive:hover .lg-sheen {
+    background-position: 25% 50%;
+}
+
+.lg-interactive:active .lg-sheen {
+    background-position: 50% 18%;
+    --angle-2: -15deg;
+}
+
+.lg-conic-outline {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.25px;
+    pointer-events: none;
+    box-sizing: border-box;
+    background:
+        conic-gradient(
+            from var(--angle-1) at 50% 50%,
+            rgba(15, 23, 42, 0.28),
+            rgba(15, 23, 42, 0) 8% 40%,
+            rgba(15, 23, 42, 0.24) 50%,
+            rgba(15, 23, 42, 0) 60% 92%,
+            rgba(15, 23, 42, 0.28)
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.42));
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    transition: --angle-1 500ms ease;
+}
+
+.dark .lg-conic-outline {
+    background:
+        conic-gradient(
+            from var(--angle-1) at 50% 50%,
+            rgba(255, 255, 255, 0.52),
+            rgba(255, 255, 255, 0.04) 8% 40%,
+            rgba(255, 255, 255, 0.46) 50%,
+            rgba(255, 255, 255, 0.04) 60% 92%,
+            rgba(255, 255, 255, 0.52)
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+}
+
+.lg-interactive:hover .lg-conic-outline {
+    --angle-1: -125deg;
+}
+
+.lg-interactive:active .lg-conic-outline {
+    --angle-1: -75deg;
+}
+
+/* Outer drop shadows live on .lg-glass; translucent fills + inner refraction sit on .lg-fill above distortion */
+.lg-shadow-card {
+    box-shadow: 0 28px 72px -20px rgba(15, 23, 42, 0.22);
+}
+
+.dark .lg-shadow-card {
+    box-shadow: 0 32px 84px -20px rgba(0, 0, 0, 0.78);
+}
+
+.lg-shadow-control {
+    box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.14);
+}
+
+.dark .lg-shadow-control {
+    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.48);
+}
+
+.lg-shadow-pill {
+    box-shadow: 0 4px 12px -4px rgba(0, 122, 255, 0.22);
+}
+
+.dark .lg-shadow-pill {
+    box-shadow: 0 4px 14px -4px rgba(10, 132, 255, 0.28);
+}
+
+.lg-shadow-hud {
+    box-shadow: 0 20px 46px -12px rgba(15, 23, 42, 0.25);
+}
+
+.dark .lg-shadow-hud {
+    box-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.74);
+}
+
+.lg-surface-card {
+    background: linear-gradient(
+        -75deg,
+        rgba(255, 255, 255, 0.44),
+        rgba(255, 255, 255, 0.62),
+        rgba(255, 255, 255, 0.42)
+    );
+    box-shadow:
+        inset 0 2px 3px rgba(15, 23, 42, 0.03),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.68),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+}
+
+.dark .lg-surface-card {
+    background: linear-gradient(-75deg, rgba(16, 19, 28, 0.48), rgba(24, 28, 40, 0.58), rgba(14, 17, 26, 0.5));
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.06),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.48),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+.lg-surface-control {
+    background: linear-gradient(
+        -75deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.46),
+        rgba(255, 255, 255, 0.22)
+    );
+    box-shadow:
+        inset 0 1.5px 2px rgba(15, 23, 42, 0.04),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.62),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.dark .lg-surface-control {
+    background: linear-gradient(
+        -75deg,
+        rgba(255, 255, 255, 0.05),
+        rgba(255, 255, 255, 0.13),
+        rgba(255, 255, 255, 0.05)
+    );
+    box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.07),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.lg-surface-pill {
+    background: linear-gradient(-75deg, rgba(0, 122, 255, 0.12), rgba(0, 122, 255, 0.22), rgba(0, 122, 255, 0.12));
+    box-shadow:
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.52),
+        inset 0 -1px 1.5px rgba(0, 122, 255, 0.12);
+}
+
+.dark .lg-surface-pill {
+    background: linear-gradient(-75deg, rgba(10, 132, 255, 0.16), rgba(10, 132, 255, 0.28), rgba(10, 132, 255, 0.16));
+    box-shadow:
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.18),
+        inset 0 -1px 1.5px rgba(0, 0, 0, 0.32);
+}
+
+.lg-surface-hud {
+    background: linear-gradient(-75deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.64));
+    box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+        inset 0 -1.5px 2px rgba(15, 23, 42, 0.05);
+}
+
+.dark .lg-surface-hud {
+    background: linear-gradient(-75deg, rgba(24, 27, 38, 0.68), rgba(38, 42, 58, 0.78), rgba(24, 27, 38, 0.68));
+    box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.18),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Specular optical rim utility for lightweight rows & tracks */
+.lg-rim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+        142deg,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.42) 32%,
+        rgba(255, 255, 255, 0.08) 64%,
+        rgba(255, 255, 255, 0.48) 100%
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.dark .lg-rim::before {
+    background: linear-gradient(
+        142deg,
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(255, 255, 255, 0.14) 32%,
+        rgba(255, 255, 255, 0.04) 64%,
+        rgba(255, 255, 255, 0.18) 100%
+    );
+}
+
+/* Recessed Liquid Glass control well (segmented bar track, input capsule) */
+.lg-track {
+    background: linear-gradient(180deg, rgba(120, 125, 145, 0.13) 0%, rgba(120, 125, 145, 0.08) 100%);
+    box-shadow:
+        inset 0 1px 2px rgba(15, 23, 42, 0.07),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.5),
+        0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.dark .lg-track {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.04) 100%);
+    box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.32),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Lightweight interactive control styling (used for input wells & badges inside cards) */
+.lg-control {
+    background-color: rgba(255, 255, 255, 0.62);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, transparent 100%);
+    box-shadow:
+        0 4px 12px -3px rgba(15, 23, 42, 0.1),
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.dark .lg-control {
+    background-color: rgba(255, 255, 255, 0.09);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 100%);
+    box-shadow:
+        0 4px 14px -3px rgba(0, 0, 0, 0.42),
+        0 1px 2px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* Refractive active capsule lens (tab slider resting + lifted hold state) */
+.lg-shadow-lens-lifted {
+    box-shadow:
+        0 12px 26px -4px rgba(15, 23, 42, 0.18),
+        0 4px 10px -2px rgba(0, 122, 255, 0.16);
+}
+
+.dark .lg-shadow-lens-lifted {
+    box-shadow:
+        0 14px 30px -4px rgba(0, 0, 0, 0.62),
+        0 4px 14px -2px rgba(10, 132, 255, 0.24);
+}
+
+.lg-lens {
+    background: linear-gradient(
+        -75deg,
+        rgba(255, 255, 255, 0.45),
+        rgba(255, 255, 255, 0.78),
+        rgba(255, 255, 255, 0.45)
+    );
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.04);
+}
+
+.dark .lg-lens {
+    background: linear-gradient(-75deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+}
+
+.lg-lens-lifted {
+    background: linear-gradient(
+        -75deg,
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.56),
+        rgba(255, 255, 255, 0.32)
+    );
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.55);
+}
+
+.dark .lg-lens-lifted {
+    background: linear-gradient(
+        -75deg,
+        rgba(255, 255, 255, 0.14),
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.16)
+    );
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.16);
+}
+
+.scrollbar-subtle {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.16) transparent;
+}
+
+.dark .scrollbar-subtle {
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.scrollbar-none {
+    scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
+
+@keyframes card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes burst-ring {
+    from {
+        transform: scale(0.7);
+        opacity: 0.75;
+    }
+    to {
+        transform: scale(1.9);
+        opacity: 0;
+    }
+}
+
+@keyframes checkbox-pop {
+    0% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(1.14);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.animate-card-enter {
+    animation: card-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-burst-ring {
+    animation: burst-ring 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-checkbox-pop {
+    animation: checkbox-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+    transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-card-enter,
+    .animate-burst-ring,
+    .animate-checkbox-pop {
+        animation: none !important;
+    }
+}
+
+@keyframes theme-reveal-in {
+    from {
+        clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+    to {
+        clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+}
+
+@keyframes theme-reveal-out {
+    from {
+        clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+    to {
+        clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* Light -> Dark: new dark theme expands smoothly outward on top */
+.dark::view-transition-old(root) {
+    z-index: 1;
+}
+
+.dark::view-transition-new(root) {
+    z-index: 9999;
+    will-change: clip-path;
+    animation: theme-reveal-in 650ms cubic-bezier(0.36, 0, 0.16, 1) both;
+}
+
+/* Dark -> Light: old dark theme shrinks smoothly inward on top */
+:root:not(.dark)::view-transition-old(root) {
+    z-index: 9999;
+    will-change: clip-path;
+    animation: theme-reveal-out 650ms cubic-bezier(0.42, 0, 0.22, 1) both;
+}
+
+:root:not(.dark)::view-transition-new(root) {
+    z-index: 1;
+}
