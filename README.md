@@ -1,4 +1,4 @@
-# Laravel Go — Todolist Demo
+# Laravel Go - Todolist Demo
 
 A small full-stack todolist app I built to try out [Laravel Go](https://laravel.com/go/docs) and see what building with it feels like day to day.
 
